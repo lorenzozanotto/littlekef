@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 // MARK: - 1985 Macintosh System 1 Theme
 
@@ -6,6 +7,23 @@ import SwiftUI
 enum Mac {
     static let black = Color.black
     static let white = Color.white
+
+    /// The Chicago Kare font name (PostScript name).
+    static let chicagoFontName = "ChicagoKare-Regular"
+
+    /// Register the bundled Chicago Kare font at app launch.
+    static func registerFont() {
+        guard let url = Bundle.module.url(forResource: "ChicagoKare-Regular", withExtension: "ttf") else {
+            print("Warning: ChicagoKare-Regular.ttf not found in bundle")
+            return
+        }
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }
+
+    /// Returns a Chicago Kare Font at the given size, falling back to system serif.
+    static func chicago(_ size: CGFloat) -> Font {
+        .custom(chicagoFontName, size: size)
+    }
 }
 
 // MARK: - Classic Mac Button (square, 1px black border, inverts on press)
@@ -16,7 +34,7 @@ struct MacButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed || isActive
         configuration.label
-            .font(.system(size: 12, weight: .regular, design: .serif))
+            .font(Mac.chicago(14))
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
             .foregroundColor(pressed ? Mac.white : Mac.black)
@@ -32,7 +50,7 @@ struct MacButtonStyle: ButtonStyle {
 struct MacDefaultButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12, weight: .bold, design: .serif))
+            .font(Mac.chicago(14).bold())
             .padding(.horizontal, 14)
             .padding(.vertical, 5)
             .foregroundColor(configuration.isPressed ? Mac.white : Mac.black)
@@ -76,7 +94,7 @@ struct MacTitleBar: View {
 
             // Title text in white box
             Text(title)
-                .font(.system(size: 12, weight: .bold, design: .serif))
+                .font(Mac.chicago(16))
                 .foregroundColor(Mac.black)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 1)

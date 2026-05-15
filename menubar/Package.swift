@@ -7,7 +7,10 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "LittleKef",
-            path: "Sources"
+            path: "Sources",
+            resources: [
+                .copy("ChicagoKare-Regular.ttf")
+            ]
         )
     ]
 )
