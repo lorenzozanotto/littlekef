@@ -6,201 +6,241 @@ struct VolumeMenuView: View {
     private let sources = ["wifi", "bluetooth", "tv", "optical", "coaxial", "analog", "usb"]
 
     var body: some View {
-        VStack(spacing: 12) {
-            // Header
-            header
-
-            if speaker.isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: 60)
-            } else if speaker.power == "standby" {
-                standbyView
-            } else {
-                // Volume control
-                volumeSection
-
-                Divider()
-
-                // Now playing / playback
-                playbackSection
-
-                Divider()
-
-                // Source picker
-                sourceSection
+        VStack(spacing: 0) {
+            // Classic Mac title bar with stripes
+            MacTitleBar(title: speaker.deviceName) {
+                NSApplication.shared.terminate(nil)
             }
 
-            Divider()
+            // Window content
+            VStack(spacing: 0) {
+                if speaker.isLoading {
+                    loadingView
+                } else if speaker.power == "standby" {
+                    standbyView
+                } else {
+                    volumeSection
+                    macDivider
+                    playbackSection
+                    macDivider
+                    sourceSection
+                }
 
-            // Footer
-            footer
+                macDivider
+                footer
+            }
+            .padding(10)
         }
-        .padding(16)
+        .background(Mac.white)
+        .padding(2)
+        .background(Mac.white)
         .frame(width: 280)
     }
 
-    // MARK: - Header
+    // MARK: - Loading
 
-    private var header: some View {
-        HStack {
-            Image(systemName: speaker.menuBarIcon)
-                .font(.title2)
-                .foregroundStyle(.secondary)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(speaker.deviceName)
-                    .font(.headline)
-                if speaker.power != "standby" {
-                    Text(speaker.source.capitalized)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+    private var loadingView: some View {
+        VStack(spacing: 6) {
+            Text("Connecting to speaker...")
+                .font(.system(size: 12, design: .serif))
+                .foregroundColor(Mac.black)
+            // Classic Mac "barber pole" feel
+            HStack(spacing: 2) {
+                ForEach(0..<8, id: \.self) { _ in
+                    Rectangle()
+                        .fill(Mac.black)
+                        .frame(width: 4, height: 8)
                 }
             }
-
-            Spacer()
-
-            Button {
-                speaker.togglePower()
-            } label: {
-                Image(systemName: speaker.power == "standby" ? "power.circle" : "power.circle.fill")
-                    .font(.title2)
-                    .foregroundColor(speaker.power == "standby" ? .secondary : .green)
-            }
-            .buttonStyle(.plain)
-            .help(speaker.power == "standby" ? "Power on" : "Power off")
         }
+        .frame(maxWidth: .infinity, minHeight: 50)
     }
 
     // MARK: - Standby
 
     private var standbyView: some View {
         VStack(spacing: 8) {
-            Text("Speaker is in standby")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Text("Press the power button to turn on")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
+            // Classic Mac icon style
+            Text("\u{23FB}")  // power symbol
+                .font(.system(size: 24))
+                .foregroundColor(Mac.black)
+
+            Text("Speaker is in standby.")
+                .font(.system(size: 12, design: .serif))
+                .foregroundColor(Mac.black)
+
+            Button("Wake Up") {
+                speaker.togglePower()
+            }
+            .buttonStyle(MacDefaultButtonStyle())
         }
-        .frame(maxWidth: .infinity, minHeight: 40)
+        .frame(maxWidth: .infinity, minHeight: 60)
+        .padding(.vertical, 6)
     }
 
     // MARK: - Volume
 
     private var volumeSection: some View {
         VStack(spacing: 8) {
+            // Volume label row
             HStack {
                 Text("Volume")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 12, weight: .bold, design: .serif))
+                    .foregroundColor(Mac.black)
+
                 Spacer()
+
                 Text("\(Int(speaker.volume))%")
-                    .font(.system(.title3, design: .rounded, weight: .semibold))
-                    .monospacedDigit()
+                    .font(.system(size: 24, weight: .bold, design: .monospaced))
+                    .foregroundColor(Mac.black)
             }
 
-            HStack(spacing: 12) {
+            // Classic Mac-style fill bar
+            classicVolumeBar
+
+            // Controls row
+            HStack(spacing: 8) {
                 Button {
                     speaker.volumeDown()
                 } label: {
-                    Image(systemName: "speaker.minus.fill")
-                        .font(.body)
+                    Image(systemName: "speaker.minus")
+                        .font(.system(size: 11))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
+                .buttonStyle(MacButtonStyle())
 
+                // Use a native slider but tinted black
                 Slider(value: $speaker.volume, in: 0...100, step: 1) { dragging in
                     speaker.isDragging = dragging
                     if !dragging {
                         speaker.setVolume(speaker.volume)
                     }
                 }
+                .tint(Mac.black)
 
                 Button {
                     speaker.volumeUp()
                 } label: {
-                    Image(systemName: "speaker.plus.fill")
-                        .font(.body)
+                    Image(systemName: "speaker.plus")
+                        .font(.system(size: 11))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
+                .buttonStyle(MacButtonStyle())
             }
         }
+        .padding(.vertical, 4)
+    }
+
+    /// Classic Macintosh progress-bar style volume indicator.
+    private var classicVolumeBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                // Empty bar
+                Rectangle()
+                    .fill(Mac.white)
+
+                // Filled portion
+                Rectangle()
+                    .fill(Mac.black)
+                    .frame(width: geo.size.width * CGFloat(speaker.volume / 100.0))
+            }
+        }
+        .frame(height: 10)
+        .overlay(Rectangle().stroke(Mac.black, lineWidth: 1))
     }
 
     // MARK: - Playback
 
     private var playbackSection: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             if !speaker.title.isEmpty {
-                Text(speaker.title)
-                    .font(.subheadline)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 4) {
+                    // Blinking "play" indicator
+                    if speaker.playing {
+                        Text("\u{25B6}")
+                            .font(.system(size: 9))
+                            .foregroundColor(Mac.black)
+                    }
+                    Text(speaker.title)
+                        .font(.system(size: 11, design: .serif))
+                        .lineLimit(1)
+                        .foregroundColor(Mac.black)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            HStack(spacing: 20) {
+            // Transport controls
+            HStack(spacing: 12) {
                 Spacer()
 
                 Button {
                     speaker.previousTrack()
                 } label: {
-                    Image(systemName: "backward.fill")
-                        .font(.title3)
+                    Text("\u{23EE}")
+                        .font(.system(size: 16))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.primary)
+                .buttonStyle(MacButtonStyle())
 
                 Button {
                     speaker.togglePlayPause()
                 } label: {
-                    Image(systemName: speaker.playing ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.title)
+                    Text(speaker.playing ? "\u{23F8}" : "\u{25B6}")
+                        .font(.system(size: 16))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.primary)
+                .buttonStyle(MacDefaultButtonStyle())
 
                 Button {
                     speaker.nextTrack()
                 } label: {
-                    Image(systemName: "forward.fill")
-                        .font(.title3)
+                    Text("\u{23ED}")
+                        .font(.system(size: 16))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.primary)
+                .buttonStyle(MacButtonStyle())
 
                 Spacer()
             }
         }
+        .padding(.vertical, 4)
     }
 
     // MARK: - Source
 
     private var sourceSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Source")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Text("Input Source")
+                .font(.system(size: 12, weight: .bold, design: .serif))
+                .foregroundColor(Mac.black)
 
-            HStack(spacing: 4) {
+            // Radio-button style source list (classic Mac feel)
+            LazyVGrid(columns: [
+                GridItem(.flexible()),
+                GridItem(.flexible()),
+            ], spacing: 3) {
                 ForEach(sources, id: \.self) { src in
                     Button {
                         speaker.setSource(src)
                     } label: {
-                        Text(sourceLabel(src))
-                            .font(.caption2)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 4)
-                            .background(
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(speaker.source == src ? Color.accentColor : Color.clear)
-                            )
-                            .foregroundStyle(speaker.source == src ? .white : .primary)
+                        HStack(spacing: 4) {
+                            // Classic radio button
+                            Circle()
+                                .stroke(Mac.black, lineWidth: 1)
+                                .frame(width: 10, height: 10)
+                                .overlay(
+                                    Circle()
+                                        .fill(speaker.source == src ? Mac.black : Mac.white)
+                                        .frame(width: 5, height: 5)
+                                )
+
+                            Text(sourceLabel(src))
+                                .font(.system(size: 11, design: .serif))
+                                .foregroundColor(Mac.black)
+
+                            Spacer()
+                        }
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
+        .padding(.vertical, 4)
     }
 
     // MARK: - Footer
@@ -208,35 +248,47 @@ struct VolumeMenuView: View {
     private var footer: some View {
         HStack {
             if let error = speaker.error {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.yellow)
-                    .font(.caption)
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 10))
+                    .foregroundColor(Mac.black)
                 Text(error)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 10, design: .serif))
+                    .foregroundColor(Mac.black)
                     .lineLimit(1)
             }
 
             Spacer()
 
-            Button("Quit") {
-                NSApplication.shared.terminate(nil)
+            // Power button
+            Button {
+                speaker.togglePower()
+            } label: {
+                Text(speaker.power == "standby" ? "Power On" : "Shut Down")
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .buttonStyle(MacButtonStyle())
         }
+        .padding(.top, 2)
+    }
+
+    // MARK: - Helpers
+
+    private var macDivider: some View {
+        Rectangle()
+            .fill(Mac.black)
+            .frame(height: 1)
+            .padding(.vertical, 2)
     }
 
     private func sourceLabel(_ source: String) -> String {
         switch source {
-        case "wifi": return "WiFi"
-        case "bluetooth": return "BT"
+        case "wifi": return "Wi-Fi"
+        case "bluetooth": return "Bluetooth"
         case "tv": return "TV"
-        case "optical": return "OPT"
-        case "coaxial": return "COAX"
-        case "analog": return "AUX"
+        case "optical": return "Optical"
+        case "coaxial": return "Coaxial"
+        case "analog": return "Analog"
         case "usb": return "USB"
-        default: return source.uppercased()
+        default: return source
         }
     }
 }
