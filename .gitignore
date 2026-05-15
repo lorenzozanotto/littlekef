@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Go
+kef
+*.exe
+
+# Plans
+PLAN.md
+
+# Swift / menubar app
+menubar/.build/
+menubar/.swiftpm/
+menubar/LittleKef.app/Contents/MacOS/LittleKef
