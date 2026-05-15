@@ -9,7 +9,8 @@ let package = Package(
             name: "LittleKef",
             path: "Sources",
             resources: [
-                .copy("ChicagoKare-Regular.ttf")
+                .copy("ChicagoKare-Regular.ttf"),
+                .copy("palm-tree.png")
             ]
         )
     ]

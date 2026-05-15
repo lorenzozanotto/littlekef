@@ -2,6 +2,8 @@
 
 Control your KEF wireless speakers straight from the terminal or macOS menu bar — no need to reach for the KEF Connect app every time you want to tweak the volume or switch input while working on your computer.
 
+![LittleKef](resources/ui.png)
+
 ## CLI
 
 ```
