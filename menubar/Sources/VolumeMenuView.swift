@@ -42,7 +42,7 @@ struct VolumeMenuView: View {
     private var loadingView: some View {
         VStack(spacing: 6) {
             Text("Connecting to speaker...")
-                .font(.system(size: 12, design: .serif))
+                .font(Mac.chicago(12))
                 .foregroundColor(Mac.black)
             // Classic Mac "barber pole" feel
             HStack(spacing: 2) {
@@ -62,11 +62,11 @@ struct VolumeMenuView: View {
         VStack(spacing: 8) {
             // Classic Mac icon style
             Text("\u{23FB}")  // power symbol
-                .font(.system(size: 24))
+                .font(Mac.chicago(24))
                 .foregroundColor(Mac.black)
 
             Text("Speaker is in standby.")
-                .font(.system(size: 12, design: .serif))
+                .font(Mac.chicago(12))
                 .foregroundColor(Mac.black)
 
             Button("Wake Up") {
@@ -85,13 +85,13 @@ struct VolumeMenuView: View {
             // Volume label row
             HStack {
                 Text("Volume")
-                    .font(.system(size: 12, weight: .bold, design: .serif))
+                    .font(Mac.chicago(14))
                     .foregroundColor(Mac.black)
 
                 Spacer()
 
                 Text("\(Int(speaker.volume))%")
-                    .font(.system(size: 24, weight: .bold, design: .monospaced))
+                    .font(Mac.chicago(28))
                     .foregroundColor(Mac.black)
             }
 
@@ -104,7 +104,7 @@ struct VolumeMenuView: View {
                     speaker.volumeDown()
                 } label: {
                     Image(systemName: "speaker.minus")
-                        .font(.system(size: 11))
+                        .font(Mac.chicago(12))
                 }
                 .buttonStyle(MacButtonStyle())
 
@@ -121,7 +121,7 @@ struct VolumeMenuView: View {
                     speaker.volumeUp()
                 } label: {
                     Image(systemName: "speaker.plus")
-                        .font(.system(size: 11))
+                        .font(Mac.chicago(12))
                 }
                 .buttonStyle(MacButtonStyle())
             }
@@ -156,11 +156,11 @@ struct VolumeMenuView: View {
                     // Blinking "play" indicator
                     if speaker.playing {
                         Text("\u{25B6}")
-                            .font(.system(size: 9))
+                            .font(Mac.chicago(9))
                             .foregroundColor(Mac.black)
                     }
                     Text(speaker.title)
-                        .font(.system(size: 11, design: .serif))
+                        .font(Mac.chicago(11))
                         .lineLimit(1)
                         .foregroundColor(Mac.black)
                 }
@@ -175,7 +175,7 @@ struct VolumeMenuView: View {
                     speaker.previousTrack()
                 } label: {
                     Text("\u{23EE}")
-                        .font(.system(size: 16))
+                        .font(Mac.chicago(16))
                 }
                 .buttonStyle(MacButtonStyle())
 
@@ -183,7 +183,7 @@ struct VolumeMenuView: View {
                     speaker.togglePlayPause()
                 } label: {
                     Text(speaker.playing ? "\u{23F8}" : "\u{25B6}")
-                        .font(.system(size: 16))
+                        .font(Mac.chicago(16))
                 }
                 .buttonStyle(MacDefaultButtonStyle())
 
@@ -191,7 +191,7 @@ struct VolumeMenuView: View {
                     speaker.nextTrack()
                 } label: {
                     Text("\u{23ED}")
-                        .font(.system(size: 16))
+                        .font(Mac.chicago(16))
                 }
                 .buttonStyle(MacButtonStyle())
 
@@ -206,7 +206,7 @@ struct VolumeMenuView: View {
     private var sourceSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Input Source")
-                .font(.system(size: 12, weight: .bold, design: .serif))
+                .font(Mac.chicago(14))
                 .foregroundColor(Mac.black)
 
             // Radio-button style source list (classic Mac feel)
@@ -230,7 +230,7 @@ struct VolumeMenuView: View {
                                 )
 
                             Text(sourceLabel(src))
-                                .font(.system(size: 11, design: .serif))
+                                .font(Mac.chicago(12))
                                 .foregroundColor(Mac.black)
 
                             Spacer()
@@ -249,10 +249,10 @@ struct VolumeMenuView: View {
         HStack {
             if let error = speaker.error {
                 Image(systemName: "exclamationmark.triangle")
-                    .font(.system(size: 10))
+                    .font(Mac.chicago(10))
                     .foregroundColor(Mac.black)
                 Text(error)
-                    .font(.system(size: 10, design: .serif))
+                    .font(Mac.chicago(10))
                     .foregroundColor(Mac.black)
                     .lineLimit(1)
             }
