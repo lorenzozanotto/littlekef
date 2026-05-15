@@ -19,7 +19,7 @@ struct LittleKefApp: App {
     }
 }
 
-/// Renders a tiny volume bar icon directly in the menu bar.
+/// Renders the bundled palm tree icon with a volume progress bar underneath in the menu bar.
 struct MenuBarLabel: View {
     @ObservedObject var speaker: SpeakerState
 
@@ -28,20 +28,15 @@ struct MenuBarLabel: View {
     }
 
     private func renderMenuBarImage() -> NSImage {
-        let width: CGFloat = 24
-        let height: CGFloat = 18
-        let barHeight: CGFloat = 10
-        let barWidth: CGFloat = 18
-        let barX: CGFloat = (width - barWidth) / 2
-        let barY: CGFloat = (height - barHeight) / 2
+        let width: CGFloat = 22
+        let height: CGFloat = 22
 
-        let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { rect in
-            // Use template-compatible drawing (black only, system handles dark/light)
+        let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
             NSColor.black.setStroke()
             NSColor.black.setFill()
 
             if self.speaker.power == "standby" {
-                // Draw a small "slash" speaker icon when off
+                // Diagonal slash when off
                 let slash = NSBezierPath()
                 slash.move(to: NSPoint(x: 4, y: 3))
                 slash.line(to: NSPoint(x: width - 4, y: height - 3))
@@ -50,19 +45,36 @@ struct MenuBarLabel: View {
                 return true
             }
 
-            // Outer border
-            let borderRect = NSRect(x: barX, y: barY, width: barWidth, height: barHeight)
-            let border = NSBezierPath(rect: borderRect)
-            border.lineWidth = 1
+            // --- Volume progress bar (bottom, y=0 in non-flipped = bottom) ---
+            let barHeight: CGFloat = 2.5
+            let barInset: CGFloat = 1
+            let barWidth = width - barInset * 2
+            let barY: CGFloat = 0.5
+
+            // Border
+            let barRect = NSRect(x: barInset, y: barY, width: barWidth, height: barHeight)
+            let border = NSBezierPath(rect: barRect)
+            border.lineWidth = 0.75
             border.stroke()
 
-            // Fill based on volume
+            // Fill
             let fillFraction = CGFloat(self.speaker.volume / 100.0)
-            let inset: CGFloat = 1.5
-            let fillWidth = max(0, (barWidth - inset * 2) * fillFraction)
-            let fillRect = NSRect(x: barX + inset, y: barY + inset,
-                                  width: fillWidth, height: barHeight - inset * 2)
+            let fillInset: CGFloat = 0.75
+            let fillW = max(0, (barWidth - fillInset * 2) * fillFraction)
+            let fillRect = NSRect(x: barInset + fillInset, y: barY + fillInset,
+                                  width: fillW, height: barHeight - fillInset * 2)
             NSBezierPath.fill(fillRect)
+
+            // --- Palm tree icon from bundled PNG (above bar) ---
+            let palmSize: CGFloat = 16
+            let palmX: CGFloat = (width - palmSize) / 2
+            let palmY: CGFloat = 4.5
+
+            if let url = Bundle.module.url(forResource: "palm-tree", withExtension: "png"),
+               let palmImage = NSImage(contentsOf: url) {
+                palmImage.draw(in: NSRect(x: palmX, y: palmY, width: palmSize, height: palmSize),
+                               from: .zero, operation: .sourceOver, fraction: 1.0)
+            }
 
             return true
         }
