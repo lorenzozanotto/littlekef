@@ -38,12 +38,12 @@ struct KefCLI {
         _ = try await run("volume", "set", "\(level)")
     }
 
-    static func volumeUp(_ step: Int = 5) async throws -> Int {
+    static func volumeUp(_ step: Int = 1) async throws -> Int {
         let output = try await run("volume", "up", "\(step)")
         return parseArrowVolume(output) ?? -1
     }
 
-    static func volumeDown(_ step: Int = 5) async throws -> Int {
+    static func volumeDown(_ step: Int = 1) async throws -> Int {
         let output = try await run("volume", "down", "\(step)")
         return parseArrowVolume(output) ?? -1
     }

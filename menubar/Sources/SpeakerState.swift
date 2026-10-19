@@ -83,7 +83,7 @@ class SpeakerState: ObservableObject {
     func volumeUp() {
         Task {
             do {
-                let newVol = try await KefCLI.volumeUp(5)
+                let newVol = try await KefCLI.volumeUp(1)
                 if newVol >= 0 { self.volume = Double(newVol) }
                 self.error = nil
             } catch {
@@ -95,7 +95,7 @@ class SpeakerState: ObservableObject {
     func volumeDown() {
         Task {
             do {
-                let newVol = try await KefCLI.volumeDown(5)
+                let newVol = try await KefCLI.volumeDown(1)
                 if newVol >= 0 { self.volume = Double(newVol) }
                 self.error = nil
             } catch {
@@ -146,10 +146,14 @@ class SpeakerState: ObservableObject {
             do {
                 if power == "standby" {
                     try await KefCLI.powerOn()
+                    try await KefCLI.setSource("usb")
+                    self.source = "usb"
+                    try? await Task.sleep(for: .seconds(1))
+                    try? await KefCLI.setSource("usb")
                 } else {
                     try await KefCLI.powerOff()
+                    try? await Task.sleep(for: .seconds(1))
                 }
-                try? await Task.sleep(for: .seconds(1))
                 refresh()
             } catch {
                 self.error = error.localizedDescription

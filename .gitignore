@@ -12,3 +12,4 @@ PLAN.md
 menubar/.build/
 menubar/.swiftpm/
 menubar/LittleKef.app/Contents/MacOS/LittleKef
+menubar/LittleKef.app/Contents/Resources/
