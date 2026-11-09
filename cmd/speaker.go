@@ -85,7 +85,8 @@ var speakerRemoveCmd = &cobra.Command{
 }
 
 var speakerSetDefaultCmd = &cobra.Command{
-	Use:   "set-default <name>",
+	Use:     "set-default <name>",
+	Aliases: []string{"default"},
 	Short: "Mark a speaker as the default",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {

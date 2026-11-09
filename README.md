@@ -1,6 +1,6 @@
 # LittleKef
 
-Control your KEF wireless speakers straight from the terminal or macOS menu bar — no need to reach for the KEF Connect app every time you want to tweak the volume or switch input while working on your computer.
+Control your KEF wireless speakers straight from the terminal, macOS menu bar, or KDE Plasma 6 panel — no need to reach for the KEF Connect app every time you want to tweak the volume or switch input while working on your computer.
 
 ![LittleKef](resources/ui.png)
 
@@ -44,6 +44,22 @@ A lightweight macOS menu bar companion that wraps the CLI — volume slider, pla
 
 ```
 cd menubar
+make run
+```
+
+## KDE Plasma 6 Plasmoid
+
+A native KDE Plasma 6 applet (`org.kde.plasma.littlekef`) with the same classic 1985 Macintosh System 1 aesthetic — panel/system tray icon with live volume bar, scroll-wheel volume control, playback controls, input source selector, and standby toggle.
+
+```
+cd plasmoid
+make install
+```
+
+To preview in a standalone window:
+
+```
+cd plasmoid
 make run
 ```
 

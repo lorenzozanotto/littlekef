@@ -12,7 +12,8 @@ var playCmd = &cobra.Command{
 }
 
 var playPauseCmd = &cobra.Command{
-	Use:   "pause",
+	Use:     "pause",
+	Aliases: []string{"toggle"},
 	Short: "Toggle play/pause",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		client, _, err := resolveSpeaker()

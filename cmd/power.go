@@ -43,9 +43,27 @@ var powerOffCmd = &cobra.Command{
 	},
 }
 
+var powerStatusCmd = &cobra.Command{
+	Use:   "status",
+	Short: "Print the current power state",
+	RunE: func(cmd *cobra.Command, args []string) error {
+		client, _, err := resolveSpeaker()
+		if err != nil {
+			return err
+		}
+		status, err := client.GetStatus()
+		if err != nil {
+			return err
+		}
+		fmt.Printf("Power: %s\n", status)
+		return nil
+	},
+}
+
 func init() {
-	powerCmd.AddCommand(powerOnCmd, powerOffCmd)
+	powerCmd.AddCommand(powerOnCmd, powerOffCmd, powerStatusCmd)
 	addSpeakerFlag(powerOnCmd)
 	addSpeakerFlag(powerOffCmd)
+	addSpeakerFlag(powerStatusCmd)
 	rootCmd.AddCommand(powerCmd)
 }
